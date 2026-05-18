@@ -1,0 +1,226 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>WebNova - Project Manager</title>
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.0.9/css/all.css" crossorigin="anonymous">
+  <link href="{% static 'core/css/simple-line-icons.min.css' %}" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="{% static 'core/css/estilo.css' %}" rel="stylesheet">
+  <link href="{% static 'core/css/style.css' %}" rel="stylesheet">
+  <link href="https://cdn.quilljs.com/1.3.7/quill.snow.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.5/main.min.css" rel="stylesheet">
+  {% block extra_css %}{% endblock %}
+</head>
+{% block body %}
+<body class="app header-fixed sidebar-fixed aside-menu-hidden">
+
+  <header class="app-header navbar">
+    <button class="navbar-toggler mobile-sidebar-toggler d-lg-none mr-auto" type="button">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <a class="navbar-brand ml-2" href="{% url 'core:index' %}"><strong>WebNova</strong></a>
+    <button class="navbar-toggler sidebar-toggler d-md-down-none" type="button">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <ul class="nav navbar-nav d-md-down-none">
+      <li class="nav-item px-3">
+        <a class="nav-link" href="{% url 'core:index' %}">Home</a>
+      </li>
+      <li class="nav-item px-3">
+        <a class="nav-link" href="{% url 'core:dashboard' %}">Dashboard</a>
+      </li>
+      <li class="nav-item px-3">
+        <a class="nav-link" href="{% url 'projects:projects' %}">Projects</a>
+      </li>
+    </ul>
+
+    <ul class="nav navbar-nav ml-auto">
+      {% if user.is_authenticated %}
+      <li class="nav-item d-md-down-none dropdown">
+        <a class="nav-link notification-bell" href="#" data-toggle="dropdown">
+          <i class="fa fa-bell fa-lg"></i>
+          <span class="badge badge-pill badge-danger notification-count" style="display:none">0</span>
+        </a>
+        <div class="dropdown-menu dropdown-menu-right notification-dropdown">
+          <div class="dropdown-header d-flex justify-content-between align-items-center">
+            <strong>Notifications</strong>
+            <a href="#" onclick="markAllRead()" class="text-muted small">Mark all read</a>
+          </div>
+          <div id="notification-list">
+            <div class="dropdown-item text-muted text-center">No notifications</div>
+          </div>
+        </div>
+      </li>
+      <li class="text-muted mr-3 d-flex align-items-center">Hello, {{ user.first_name|default:user.username }}</li>
+      {% else %}
+      <li class="d-flex align-items-center mr-3">
+        <a href="{% url 'core:login' %}" class="text-muted">Sign in</a>
+      </li>
+      {% endif %}
+      <li class="nav-item dropdown">
+        <a class="nav-link" data-toggle="dropdown" href="#" role="button">
+          {% if user.is_authenticated and logged_user %}
+          <img src="{{ logged_user.img.url }}" class="img-avatar" alt="{{ user }}">
+          {% else %}
+          <img src="{% static 'core/img/avatar/blank_profile.png' %}" class="img-avatar" alt="{{ user }}">
+          {% endif %}
+        </a>
+        <div class="dropdown-menu dropdown-menu-right">
+          <div class="dropdown-header text-center"><strong>Account</strong></div>
+          {% if user.is_authenticated %}
+          <a class="dropdown-item" href="{% url 'register:profile' %}">Profile</a>
+          <div class="divider"></div>
+          <a class="dropdown-item" href="{% url 'core:logout' %}">Logout</a>
+          {% else %}
+          <a class="dropdown-item" href="{% url 'core:login' %}">Login</a>
+          {% endif %}
+        </div>
+      </li>
+    </ul>
+  </header>
+
+  <div class="app-body">
+    <div class="sidebar">
+      <nav class="sidebar-nav">
+        <ul class="nav">
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'core:index' %}">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'core:dashboard' %}">Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'projects:projects' %}">Projects</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'projects:search' %}">Search Tasks</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'register:users'%}">Users</a>
+          </li>
+          <li class="nav-title">Create</li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'projects:new-project'%}">New Project</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'projects:new-task'%}">New Task</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'register:new-company'%}">New Company</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'register:new-user' %}">New User</a>
+          </li>
+          <li class="divider"></li>
+          <li class="nav-title">Account</li>
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'register:friends' %}">Friends</a>
+          </li>
+          {% if user.is_authenticated %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'core:logout' %}">Logout</a>
+          </li>
+          {% else %}
+          <li class="nav-item">
+            <a class="nav-link" href="{% url 'core:login' %}">Login</a>
+          </li>
+          {% endif %}
+        </ul>
+      </nav>
+      <button class="sidebar-minimizer brand-minimizer" type="button"></button>
+    </div>
+
+    <main class="main">
+      <ol class="breadcrumb">
+        {% block breadcrumb %}
+        <li class="breadcrumb-item active">Home</li>
+        {% endblock breadcrumb%}
+      </ol>
+{% block content %}
+{% endblock %}
+    </main>
+  </div>
+
+  <footer class="app-footer">
+    <span>WebNova</span>
+  </footer>
+
+  <script src="{% static 'core/vendors/js/jquery.min.js'%}"></script>
+  <script src="{% static 'core/vendors/js/popper.min.js'%}"></script>
+  <script src="{% static 'core/vendors/js/bootstrap.min.js'%}"></script>
+  <script src="{% static 'core/vendors/js/pace.min.js'%}"></script>
+  <script src="{% static 'core/js/app.js'%}"></script>
+  <script>
+  $.ajaxSetup({
+    beforeSend: function(xhr, settings){
+      if(!/^(GET|HEAD|OPTIONS|TRACE)$/i.test(settings.type) && !this.crossDomain){
+        xhr.setRequestHeader('X-CSRFToken', document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '');
+      }
+    }
+  });
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.quilljs.com/1.3.7/quill.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.5/main.min.js"></script>
+  <script>
+  {% if user.is_authenticated %}
+  (function(){
+    function loadNotifications(){
+      $.getJSON('/projects/api/notifications/', function(data){
+        var count = data.unread_count;
+        var badge = $('.notification-count');
+        if(count > 0){
+          badge.text(count).show();
+        } else {
+          badge.hide();
+        }
+        var list = $('#notification-list');
+        list.empty();
+        if(data.notifications.length === 0){
+          list.append('<div class="dropdown-item text-muted text-center">No notifications</div>');
+          return;
+        }
+        data.notifications.forEach(function(n){
+          var cls = n.is_read ? 'text-muted' : 'font-weight-bold';
+          var item = '<a class="dropdown-item '+cls+'" href="'+n.link+'" onclick="markRead('+n.id+')">';
+          item += '<small>'+n.message+'</small></a>';
+          list.append(item);
+        });
+      });
+    }
+    loadNotifications();
+    setInterval(loadNotifications, 30000);
+
+    var wsProtocol = window.location.protocol === 'https:' ? 'wss' : 'ws';
+    try {
+      var ws = new WebSocket(wsProtocol + '://' + window.location.host + '/ws/notifications/');
+      ws.onmessage = function(e){
+        var data = JSON.parse(e.data);
+        loadNotifications();
+      };
+    } catch(e){}
+
+    window.markRead = function(id){
+      $.post('/projects/api/notifications/'+id+'/read/', {csrfmiddlewaretoken: getCsrf()});
+    };
+    window.markAllRead = function(){
+      $.post('/projects/api/notifications/read-all/', {csrfmiddlewaretoken: getCsrf()}, function(){
+        loadNotifications();
+      });
+    };
+    function getCsrf(){
+      return document.cookie.match(/csrftoken=([^;]+)/)?.[1] || '';
+    }
+  })();
+  {% endif %}
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+{% endblock body %}
+</html>

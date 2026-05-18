@@ -1,0 +1,75 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">Home</li>
+<li class="breadcrumb-item active">Search Tasks</li>
+{% endblock breadcrumb%}
+
+{% block content %}
+<div class="container-fluid">
+<div class="animated fadeIn">
+
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <form method="get" action="{% url 'projects:search' %}">
+        <div class="input-group">
+          <input type="text" name="q" value="{{ query }}" class="form-control" placeholder="Search tasks by title...">
+          <div class="input-group-append">
+            <button class="btn btn-primary" type="submit"><i class="fa fa-search mr-1"></i>Search</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  {% if query %}
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header">
+          <strong>Results for "{{ query }}"</strong>
+          <span class="badge badge-dark float-right">{{ tasks.count }} found</span>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Task</th>
+                <th>Project</th>
+                <th>Status</th>
+                <th>Priority</th>
+                <th>Due Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for task in tasks %}
+              <tr>
+                <td><a href="{% url 'projects:task-detail' task_id=task.id %}">{{ task.task_name }}</a></td>
+                <td><a href="{% url 'projects:project-detail' project_id=task.project.id %}">{{ task.project.name }}</a></td>
+                <td>
+                  {% if task.status == 'todo' %}<span class="badge badge-secondary">To Do</span>
+                  {% elif task.status == 'doing' %}<span class="badge badge-primary">Doing</span>
+                  {% else %}<span class="badge badge-success">Done</span>{% endif %}
+                </td>
+                <td>
+                  {% if task.priority == 'low' %}<span class="badge badge-info">Low</span>
+                  {% elif task.priority == 'medium' %}<span class="badge badge-warning">Medium</span>
+                  {% else %}<span class="badge badge-danger">High</span>{% endif %}
+                </td>
+                <td>{{ task.due_date|default:"-" }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" class="text-muted">No tasks found.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+</div>
+{% endblock %}

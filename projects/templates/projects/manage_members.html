@@ -1,0 +1,99 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">Home</li>
+<li class="breadcrumb-item"><a href="{% url 'projects:projects' %}">Projects</a></li>
+<li class="breadcrumb-item"><a href="{% url 'projects:project-detail' project_id=project.id %}">{{ project.name }}</a></li>
+<li class="breadcrumb-item active">Members</li>
+{% endblock breadcrumb%}
+
+{% block content %}
+<div class="container-fluid">
+<div class="animated fadeIn">
+  <div class="row">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header d-flex align-items-center">
+          <strong>Project Members</strong>
+          <span class="badge badge-light badge-pill ml-2">{{ members.count }}</span>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-hover mb-0">
+            <thead><tr><th>User</th><th>Role</th><th>Joined</th><th>Actions</th></tr></thead>
+            <tbody>
+              {% for m in members %}
+              <tr>
+                <td>{{ m.user.get_full_name|default:m.user.username }}</td>
+                <td>
+                  {% if user_role == 'manager' %}
+                  <form method="post" class="form-inline d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="change_role">
+                    <input type="hidden" name="user_id" value="{{ m.user.id }}">
+                    <select name="role" class="form-control form-control-sm" onchange="this.form.submit()">
+                      <option value="manager" {% if m.role == 'manager' %}selected{% endif %}>Manager</option>
+                      <option value="member" {% if m.role == 'member' %}selected{% endif %}>Member</option>
+                      <option value="viewer" {% if m.role == 'viewer' %}selected{% endif %}>Viewer</option>
+                    </select>
+                  </form>
+                  {% else %}
+                  <span class="badge badge-secondary">{{ m.get_role_display }}</span>
+                  {% endif %}
+                </td>
+                <td>{{ m.joined_at|date:"Y-m-d" }}</td>
+                <td>
+                  {% if user_role == 'manager' and m.user != request.user %}
+                  <form method="post" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="remove">
+                    <input type="hidden" name="user_id" value="{{ m.user.id }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Remove this member?')">Remove</button>
+                  </form>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      {% if user_role == 'manager' %}
+      <div class="card">
+        <div class="card-header"><strong><i class="fa fa-user-plus mr-1"></i>Add Member</strong></div>
+        <div class="card-body">
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add">
+            <div class="form-group">
+              <label class="font-weight-medium">User</label>
+              <select name="user_id" class="form-control">
+                {% for u in all_users %}
+                <option value="{{ u.id }}">{{ u.get_full_name|default:u.username }}</option>
+                {% empty %}
+                <option disabled>All users already added</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="font-weight-medium">Role</label>
+              <select name="role" class="form-control">
+                <option value="member">Member</option>
+                <option value="manager">Manager</option>
+                <option value="viewer">Viewer</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block"><i class="fa fa-plus mr-1"></i>Add Member</button>
+          </form>
+        </div>
+      </div>
+      <a href="{% url 'projects:email-invite' project_id=project.id %}" class="btn btn-info btn-block mt-2"><i class="fa fa-envelope mr-1"></i>Invite via Email</a>
+      {% endif %}
+      <a href="{% url 'projects:project-detail' project_id=project.id %}" class="btn btn-outline-secondary btn-block mt-2"><i class="fa fa-arrow-left mr-1"></i>Back to Project</a>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

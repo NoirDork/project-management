@@ -1,0 +1,78 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">Home</li>
+<li class="breadcrumb-item"><a href="{% url 'projects:projects' %}">Projects</a></li>
+<li class="breadcrumb-item"><a href="{% url 'projects:project-detail' project_id=project.id %}">{{ project.name }}</a></li>
+<li class="breadcrumb-item active">Burndown Chart</li>
+{% endblock breadcrumb%}
+
+{% block content %}
+<div class="container-fluid">
+<div class="animated fadeIn">
+  <div class="row mb-3">
+    <div class="col-12 d-flex align-items-center flex-wrap">
+      <h4 class="mr-3 mb-0 font-weight-bold">{{ project.name }} <span class="font-weight-normal text-muted">- Burndown Chart</span></h4>
+      <div class="ml-auto d-flex flex-wrap">
+        <a href="{% url 'projects:kanban' project_id=project.id %}" class="btn btn-sm btn-outline-info mr-1"><i class="fa fa-columns mr-1"></i>Board</a>
+        <a href="{% url 'projects:analytics' project_id=project.id %}" class="btn btn-sm btn-outline-dark"><i class="fa fa-chart-pie mr-1"></i>Analytics</a>
+      </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-body">
+          <canvas id="burndown-chart" height="100"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  var data = {{ chart_data_json|safe }};
+  if(!data.labels || data.labels.length === 0){
+    document.getElementById('burndown-chart').parentNode.innerHTML = '<p class="text-muted text-center">Not enough data for burndown chart.</p>';
+    return;
+  }
+  var ctx = document.getElementById('burndown-chart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: data.labels,
+      datasets: [
+        {
+          label: 'Ideal Burndown',
+          data: data.ideal,
+          borderColor: '#6c757d',
+          borderDash: [5,5],
+          fill: false,
+          tension: 0.1
+        },
+        {
+          label: 'Actual Remaining',
+          data: data.actual,
+          borderColor: '#dc3545',
+          backgroundColor: 'rgba(220,53,69,0.1)',
+          fill: true,
+          tension: 0.1
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: {beginAtZero: true, title: {display: true, text: 'Remaining Tasks'}},
+        x: {title: {display: true, text: 'Date'}}
+      }
+    }
+  });
+})();
+</script>
+{% endblock %}

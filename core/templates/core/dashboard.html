@@ -1,0 +1,174 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item active">Dashboard</li>
+{% endblock breadcrumb%}
+
+{% block content %}
+<div class="container-fluid">
+<div class="animated fadeIn">
+  <div class="row">
+    <div class="col-sm-6 col-lg-3">
+      <div class="card text-white bg-primary stat-card">
+        <div class="card-body">
+          <h4 class="mb-0">{{ companies.count }}</h4>
+          <p>Companies</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card text-white bg-info stat-card">
+        <div class="card-body">
+          <h4 class="mb-0">{{ users.count }}</h4>
+          <p>Users</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card text-white bg-warning stat-card">
+        <div class="card-body">
+          <h4 class="mb-0">{{ projects.count }}</h4>
+          <p>Projects</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card text-white bg-dark stat-card">
+        <div class="card-body">
+          <h4 class="mb-0">{{ tasks.count }}</h4>
+          <p>Tasks</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-sm-6 col-lg-3">
+      <div class="card text-white bg-success stat-card">
+        <div class="card-body">
+          <h4 class="mb-0">{{ done_count }}</h4>
+          <p>Completed Tasks</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card text-white bg-danger stat-card">
+        <div class="card-body">
+          <h4 class="mb-0">{{ incomplete_count }}</h4>
+          <p>Incomplete Tasks</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card text-white stat-card" style="background:linear-gradient(135deg,#e83e8c,#d63384)">
+        <div class="card-body">
+          <h4 class="mb-0">{{ overdue_count }}</h4>
+          <p>Overdue Tasks</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+      <div class="card stat-card border-0" style="box-shadow:0 2px 8px rgba(0,0,0,0.06)">
+        <div class="card-body">
+          <h4 class="mb-0">{{ task_percentage|floatformat:0 }}%</h4>
+          <p>Completion Rate</p>
+          <div class="progress progress-xs mt-2">
+            <div class="progress-bar bg-success" style="width: {{ task_percentage|floatformat:0 }}%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="{% if top_members %}col-md-8{% else %}col-12{% endif %}">
+      <div class="card">
+        <div class="card-header d-flex align-items-center">
+          <strong>Task Completion Chart</strong>
+        </div>
+        <div class="card-body">
+          {{ chart_payload|json_script:"dashboard-chart-payload" }}
+          <canvas id="dashboard-chart" height="100"></canvas>
+          <p id="dashboard-chart-fallback" class="text-muted text-center d-none mb-0">No task data available.</p>
+        </div>
+      </div>
+    </div>
+    {% if top_members %}
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header d-flex align-items-center">
+          <strong>Top Performers</strong>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-sm mb-0">
+            <thead><tr><th>Member</th><th>Done</th><th>Overdue</th></tr></thead>
+            <tbody>
+              {% for m in top_members %}
+              <tr>
+                <td class="font-weight-medium">{{ m.user.get_full_name|default:m.user.username }}</td>
+                <td><span class="badge badge-success">{{ m.completed }}</span></td>
+                <td><span class="badge badge-danger">{{ m.overdue }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  var el = document.getElementById('dashboard-chart-payload');
+  var canvas = document.getElementById('dashboard-chart');
+  var fallback = document.getElementById('dashboard-chart-fallback');
+  if (!el || !canvas || typeof Chart === 'undefined') return;
+  var payload = JSON.parse(el.textContent);
+  var ctx = canvas.getContext('2d');
+
+  if (payload.kind === 'summary') {
+    var done = payload.done || 0;
+    var inc = payload.incomplete || 0;
+    if (done === 0 && inc === 0) {
+      canvas.classList.add('d-none');
+      fallback.classList.remove('d-none');
+      return;
+    }
+    new Chart(ctx, {
+      type: 'doughnut',
+      data: {
+        labels: ['Hoàn thành', 'Chưa xong'],
+        datasets: [{ data: [done, inc], backgroundColor: ['#28a745', '#6c757d'] }]
+      },
+      options: { responsive: true, plugins: { legend: { position: 'bottom' } } }
+    });
+    return;
+  }
+
+  var members = payload.members || [];
+  if (members.length === 0) {
+    canvas.classList.add('d-none');
+    fallback.classList.remove('d-none');
+    return;
+  }
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: members.map(function(m){ return m.name; }),
+      datasets: [
+        { label: 'Completed', data: members.map(function(m){ return m.completed; }), backgroundColor: '#28a745' },
+        { label: 'Overdue', data: members.map(function(m){ return m.overdue; }), backgroundColor: '#dc3545' },
+        { label: 'Assigned', data: members.map(function(m){ return m.assigned; }), backgroundColor: '#007bff' }
+      ]
+    },
+    options: { responsive: true, scales: { y: { beginAtZero: true } } }
+  });
+})();
+</script>
+{% endblock %}

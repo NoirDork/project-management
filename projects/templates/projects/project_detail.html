@@ -1,0 +1,148 @@
+{% extends 'core/base.html' %}
+{% load static %}
+{% load project_tags %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">Home</li>
+<li class="breadcrumb-item"><a href="{% url 'projects:projects' %}">Projects</a></li>
+<li class="breadcrumb-item active">{{ project.name }}</li>
+{% endblock breadcrumb%}
+
+{% block content %}
+<div class="container-fluid">
+<div class="animated fadeIn">
+
+  <div class="row">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <strong>{{ project.name }}</strong>
+          <div>
+            {% if user_role == 'manager' %}
+            <a href="{% url 'projects:project-edit' project_id=project.id %}" class="btn btn-sm btn-warning"><i class="fa fa-edit mr-1"></i>Edit</a>
+            <a href="{% url 'projects:project-delete' project_id=project.id %}" class="btn btn-sm btn-danger"><i class="fa fa-trash mr-1"></i>Delete</a>
+            {% endif %}
+          </div>
+        </div>
+        <div class="card-body">
+          <p class="text-muted">{{ project.description|default:"No description" }}</p>
+          <table class="table table-sm mb-0">
+            <tr><th width="120">Status</th><td>{% if project.status == '1' %}<span class="badge badge-danger">Stuck</span>{% elif project.status == '2' %}<span class="badge badge-info">Working</span>{% else %}<span class="badge badge-success">Done</span>{% endif %}</td></tr>
+            <tr><th>Company</th><td>{{ project.company }}</td></tr>
+            <tr><th>Deadline</th><td>{{ project.dead_line }}</td></tr>
+            <tr><th>Progress</th><td>
+              <div class="d-flex align-items-center">
+                <div class="progress progress-xs flex-grow-1 mr-3" style="max-width:200px">
+                  <div class="progress-bar bg-success" style="width: {{ project.complete_per }}%"></div>
+                </div>
+                <strong>{{ project.complete_per }}%</strong>
+              </div>
+            </td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <strong>Members</strong>
+          {% if user_role == 'manager' %}
+          <a href="{% url 'projects:manage-members' project_id=project.id %}" class="btn btn-sm btn-outline-primary">Manage</a>
+          {% endif %}
+        </div>
+        <div class="card-body p-0">
+          <ul class="list-unstyled mb-0">
+            {% for m in members %}
+            <li class="px-3 py-2 border-bottom d-flex align-items-center justify-content-between">
+              <span>{{ m.user.get_full_name|default:m.user.username }}</span>
+              <span class="badge badge-secondary">{{ m.get_role_display }}</span>
+            </li>
+            {% empty %}
+            <li class="px-3 py-3 text-muted text-center">No members</li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><strong>Task Summary</strong></div>
+        <div class="card-body">
+          {% for col in columns %}
+          <div class="d-flex align-items-center justify-content-between mb-2">
+            <span class="badge" style="background-color:{{ col.color }};color:#fff">{{ col.name }}</span>
+            <strong>{{ col.tasks.count }}</strong>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><strong>Views & Tools</strong></div>
+        <div class="card-body py-2">
+          <a href="{% url 'projects:new-task' %}?project={{ project.id }}" class="btn btn-primary btn-block mb-2"><i class="fa fa-plus mr-1"></i>New Task</a>
+          <a href="{% url 'projects:kanban' project_id=project.id %}" class="btn btn-info btn-block mb-2"><i class="fa fa-columns mr-1"></i>Kanban Board</a>
+          <a href="{% url 'projects:task-list' project_id=project.id %}" class="btn btn-secondary btn-block mb-2"><i class="fa fa-list mr-1"></i>List View</a>
+          <a href="{% url 'projects:gantt' project_id=project.id %}" class="btn btn-dark btn-block mb-2"><i class="fa fa-chart-bar mr-1"></i>Gantt Chart</a>
+          <a href="{% url 'projects:calendar' project_id=project.id %}" class="btn btn-warning btn-block mb-2"><i class="fa fa-calendar mr-1"></i>Calendar View</a>
+          <div class="row no-gutters mb-2">
+            <div class="col-6 pr-1">
+              <a href="{% url 'projects:filters' project_id=project.id %}" class="btn btn-outline-info btn-block"><i class="fa fa-filter mr-1"></i>Filters</a>
+            </div>
+            <div class="col-6 pl-1">
+              <a href="{% url 'projects:burndown' project_id=project.id %}" class="btn btn-outline-danger btn-block"><i class="fa fa-chart-line mr-1"></i>Burndown</a>
+            </div>
+          </div>
+          <div class="row no-gutters mb-2">
+            <div class="col-6 pr-1">
+              <a href="{% url 'projects:progress-report' project_id=project.id %}" class="btn btn-outline-dark btn-block"><i class="fa fa-file-alt mr-1"></i>Report</a>
+            </div>
+            <div class="col-6 pl-1">
+              <a href="{% url 'projects:analytics' project_id=project.id %}" class="btn btn-outline-success btn-block"><i class="fa fa-chart-pie mr-1"></i>Analytics</a>
+            </div>
+          </div>
+          {% if user_role == 'manager' %}
+          <hr class="my-2">
+          <a href="{% url 'projects:manage-columns' project_id=project.id %}" class="btn btn-outline-secondary btn-block mb-1"><i class="fa fa-cog mr-1"></i>Columns</a>
+          <a href="{% url 'projects:custom-fields' project_id=project.id %}" class="btn btn-outline-secondary btn-block mb-1"><i class="fa fa-plus-circle mr-1"></i>Fields</a>
+          <a href="{% url 'projects:email-invite' project_id=project.id %}" class="btn btn-outline-secondary btn-block"><i class="fa fa-envelope mr-1"></i>Email Invite</a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-3">
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex align-items-center justify-content-between">
+          <strong>Tasks</strong>
+          <a href="{% url 'projects:new-task' %}?project={{ project.id }}" class="btn btn-sm btn-primary"><i class="fa fa-plus mr-1"></i>Add Task</a>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr><th>Task</th><th>Status</th><th>Priority</th><th>Due Date</th><th>Assignee</th></tr>
+            </thead>
+            <tbody>
+              {% for task in tasks %}
+              <tr>
+                <td><a href="{% url 'projects:task-detail' task_id=task.id %}" class="font-weight-medium">{{ task.task_name }}</a></td>
+                <td>{% if task.column %}<span class="badge" style="background-color:{{ task.column.color }};color:#fff">{{ task.column.name }}</span>{% endif %}</td>
+                <td><span class="badge priority-badge-{{ task.priority }}">{{ task.get_priority_display }}</span></td>
+                <td class="text-muted">{{ task.due_date|default:"-" }}</td>
+                <td>{% for u in task.assign.all %}{{ u.get_full_name|default:u.username }}{% if not forloop.last %}, {% endif %}{% empty %}<span class="text-muted">-</span>{% endfor %}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5" class="text-center text-muted py-4">No tasks yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+{% endblock %}

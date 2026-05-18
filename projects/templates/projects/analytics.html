@@ -1,0 +1,82 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">Home</li>
+<li class="breadcrumb-item"><a href="{% url 'projects:projects' %}">Projects</a></li>
+<li class="breadcrumb-item"><a href="{% url 'projects:project-detail' project_id=project.id %}">{{ project.name }}</a></li>
+<li class="breadcrumb-item active">Analytics</li>
+{% endblock breadcrumb%}
+
+{% block content %}
+<div class="container-fluid">
+<div class="animated fadeIn">
+  <div class="row mb-3">
+    <div class="col-12 d-flex align-items-center flex-wrap">
+      <h4 class="mr-3 mb-0 font-weight-bold">{{ project.name }} <span class="font-weight-normal text-muted">- Analytics</span></h4>
+      <div class="ml-auto d-flex flex-wrap">
+        <a href="{% url 'projects:burndown' project_id=project.id %}" class="btn btn-sm btn-outline-danger mr-1"><i class="fa fa-chart-line mr-1"></i>Burndown</a>
+        <a href="{% url 'projects:progress-report' project_id=project.id %}" class="btn btn-sm btn-outline-secondary"><i class="fa fa-file-alt mr-1"></i>Report</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header"><strong>Tasks by Member</strong></div>
+        <div class="card-body">
+          <canvas id="analytics-chart" height="80"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header"><strong>Leaderboard</strong></div>
+        <div class="card-body p-0">
+          <table class="table table-sm mb-0">
+            <thead><tr><th>Member</th><th>Done</th><th>Overdue</th></tr></thead>
+            <tbody>
+              {% for s in member_stats %}
+              <tr>
+                <td>{{ s.user.get_full_name|default:s.user.username }}</td>
+                <td><span class="badge badge-success">{{ s.completed }}</span></td>
+                <td><span class="badge badge-danger">{{ s.overdue }}</span></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="3" class="text-muted">No members</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function(){
+  var stats = {{ stats_json|safe }};
+  if(stats.length === 0) return;
+  var ctx = document.getElementById('analytics-chart').getContext('2d');
+  new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: stats.map(function(s){ return s.name; }),
+      datasets: [
+        {label: 'Completed', data: stats.map(function(s){ return s.completed; }), backgroundColor: '#28a745'},
+        {label: 'Overdue', data: stats.map(function(s){ return s.overdue; }), backgroundColor: '#dc3545'},
+        {label: 'Assigned', data: stats.map(function(s){ return s.assigned; }), backgroundColor: '#007bff'}
+      ]
+    },
+    options: {
+      responsive: true,
+      scales: {y: {beginAtZero: true}}
+    }
+  });
+})();
+</script>
+{% endblock %}

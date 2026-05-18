@@ -1,0 +1,65 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">Home</li>
+<li class="breadcrumb-item"><a href="{% url 'projects:projects' %}">Projects</a></li>
+<li class="breadcrumb-item"><a href="{% url 'projects:project-detail' project_id=project.id %}">{{ project.name }}</a></li>
+<li class="breadcrumb-item active">Email Invitation</li>
+{% endblock breadcrumb%}
+
+{% block content %}
+<div class="container-fluid">
+<div class="animated fadeIn">
+  <div class="row">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header"><strong><i class="fa fa-envelope mr-1"></i>Send Email Invitation</strong></div>
+        <div class="card-body">
+          <form method="post">
+            {% csrf_token %}
+            <div class="form-group">
+              <label class="font-weight-medium">Email</label>
+              {{ form.email }}
+            </div>
+            <div class="form-group">
+              <label class="font-weight-medium">Role</label>
+              {{ form.role }}
+            </div>
+            <div class="d-flex align-items-center">
+              <button type="submit" class="btn btn-primary"><i class="fa fa-paper-plane mr-1"></i>Send Invitation</button>
+              <a href="{% url 'projects:project-detail' project_id=project.id %}" class="btn btn-outline-secondary ml-2">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header"><strong>Sent Invitations</strong></div>
+        <div class="card-body p-0">
+          <table class="table table-sm mb-0">
+            <thead><tr><th>Email</th><th>Role</th><th>Status</th><th>Date</th></tr></thead>
+            <tbody>
+              {% for inv in invitations %}
+              <tr>
+                <td>{{ inv.email }}</td>
+                <td>{{ inv.get_role_display }}</td>
+                <td>
+                  {% if inv.accepted %}<span class="badge badge-success">Accepted</span>
+                  {% else %}<span class="badge badge-warning">Pending</span>{% endif %}
+                </td>
+                <td>{{ inv.created_at|date:"Y-m-d" }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="4" class="text-muted">No invitations sent.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}

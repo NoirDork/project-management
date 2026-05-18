@@ -1,0 +1,102 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Login - WebNova</title>
+  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.0.9/css/all.css" crossorigin="anonymous">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="{% static 'core/css/style.css' %}" rel="stylesheet">
+  <link href="{% static 'core/css/estilo.css' %}" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #20a8d8 0%, #167f9e 100%);
+      min-height: 100vh;
+    }
+    .card-group {
+      box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+    .card-group .card {
+      border: none;
+    }
+    .brand-text {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #20a8d8;
+      margin-bottom: 4px;
+    }
+  </style>
+</head>
+<body class="app flex-row align-items-center">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-md-10 col-lg-8">
+        <div class="card-group">
+          <div class="card p-4">
+            <div class="card-body">
+              <form method="post" action="{% url 'core:login' %}">
+                {% csrf_token %}
+                <div class="brand-text">WebNova</div>
+                <h1 class="mb-1">Welcome back</h1>
+                <p class="text-muted mb-4">Sign in to your account</p>
+                <div class="input-group mb-3">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text">
+                      <i class="fa fa-user"></i>
+                    </span>
+                  </div>
+                  <input type="text"
+                    class="form-control"
+                    name="username"
+                    placeholder="Username"
+                    required>
+                </div>
+                <div class="input-group mb-4">
+                  <div class="input-group-prepend">
+                    <span class="input-group-text">
+                      <i class="fa fa-lock"></i>
+                    </span>
+                  </div>
+                  <input type="password"
+                    class="form-control"
+                    name="password"
+                    placeholder="Password"
+                    required>
+                </div>
+                <div class="row">
+                  <div class="col-6">
+                    <button type="submit" class="btn btn-primary px-4">Sign In</button>
+                  </div>
+                  {% if login_form.errors %}
+                  <div class="alert alert-danger col-12 mt-3" role="alert">
+                    <i class="fa fa-exclamation-circle mr-1"></i> Wrong username or password
+                  </div>
+                  {% endif %}
+                </div>
+              </form>
+            </div>
+          </div>
+          <div class="card text-white bg-primary py-5" style="background: linear-gradient(135deg, #20a8d8, #167f9e) !important;">
+            <div class="card-body text-center d-flex align-items-center justify-content-center">
+              <div>
+                <h2 class="mb-3">New Here?</h2>
+                <p class="mb-4 opacity-75">Create an account and start managing your projects today.</p>
+                <a href="{% url 'register:new-user' %}" class="btn btn-light text-primary font-weight-bold px-4 py-2">Create Account</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="{% static 'core/vendors/js/jquery.min.js'%}"></script>
+  <script src="{% static 'core/vendors/js/popper.min.js'%}"></script>
+  <script src="{% static 'core/vendors/js/bootstrap.min.js'%}"></script>
+</body>
+</html>

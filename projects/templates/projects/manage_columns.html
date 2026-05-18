@@ -1,0 +1,79 @@
+{% extends 'core/base.html' %}
+{% load static %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item">Home</li>
+<li class="breadcrumb-item"><a href="{% url 'projects:projects' %}">Projects</a></li>
+<li class="breadcrumb-item"><a href="{% url 'projects:project-detail' project_id=project.id %}">{{ project.name }}</a></li>
+<li class="breadcrumb-item active">Manage Columns</li>
+{% endblock breadcrumb%}
+
+{% block content %}
+<div class="container-fluid">
+<div class="animated fadeIn">
+  <div class="row">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header"><strong>Board Columns</strong></div>
+        <div class="card-body p-0">
+          <table class="table table-hover mb-0">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Name</th>
+                <th>Color</th>
+                <th>Type</th>
+                <th>Tasks</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for col in columns %}
+              <tr>
+                <td>{{ col.order }}</td>
+                <td><span class="badge" style="background-color:{{ col.color }};color:#fff">{{ col.name }}</span></td>
+                <td><span style="display:inline-block;width:20px;height:20px;background:{{ col.color }};border-radius:3px"></span></td>
+                <td>{{ col.get_column_type_display }}</td>
+                <td>{{ col.tasks.count }}</td>
+                <td>
+                  {% if col.column_type == 'custom' %}
+                  <form method="post" class="d-inline">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="delete">
+                    <input type="hidden" name="column_id" value="{{ col.id }}">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this column? Tasks will be moved to To Do.')">Delete</button>
+                  </form>
+                  {% else %}
+                  <span class="text-muted">Default</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-header"><strong><i class="fa fa-plus-circle mr-1"></i>Add New Column</strong></div>
+        <div class="card-body">
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add">
+            {% for field in form %}
+            <div class="form-group">
+              <label class="font-weight-medium">{{ field.label }}</label>
+              {{ field }}
+            </div>
+            {% endfor %}
+            <button type="submit" class="btn btn-primary btn-block"><i class="fa fa-plus mr-1"></i>Add Column</button>
+          </form>
+        </div>
+      </div>
+      <a href="{% url 'projects:kanban' project_id=project.id %}" class="btn btn-outline-secondary btn-block mt-2"><i class="fa fa-arrow-left mr-1"></i>Back to Kanban</a>
+    </div>
+  </div>
+</div>
+</div>
+{% endblock %}
